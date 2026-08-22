@@ -20,29 +20,60 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY
 # ============================================================
 
-# Secret key comes from environment variable in production.
-# The fallback is only for local development.
+# In production, Render will provide DJANGO_SECRET_KEY.
+# The fallback is only used for local development.
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "django-insecure-local-development-key-change-this"
 )
 
 
+# ============================================================
 # DEBUG
-# Local: True
-# Render: Set DJANGO_DEBUG=False
-DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
+# ============================================================
 
+# Local development:
+#     DEBUG = True
+#
+# Render:
+#     Set DJANGO_DEBUG=False
 
-# ALLOWED HOSTS
-ALLOWED_HOSTS = os.environ.get(
-    "ALLOWED_HOSTS",
-    "127.0.0.1,localhost"
-).split(",")
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
 
 
 # ============================================================
-# APPLICATIONS
+# ALLOWED HOSTS
+# ============================================================
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "ALLOWED_HOSTS",
+        "127.0.0.1,localhost"
+    ).split(",")
+    if host.strip()
+]
+
+
+# ============================================================
+# CSRF TRUSTED ORIGINS
+# ============================================================
+
+# Example on Render:
+# https://todo-xxxx.onrender.com
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        ""
+    ).split(",")
+    if origin.strip()
+]
+
+
+# ============================================================
+# APPLICATION DEFINITION
 # ============================================================
 
 INSTALLED_APPS = [
@@ -91,7 +122,9 @@ TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
 
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [
+            BASE_DIR / 'templates'
+        ],
 
         'APP_DIRS': True,
 
@@ -117,8 +150,11 @@ WSGI_APPLICATION = 'todo_main.wsgi.application'
 # DATABASE
 # ============================================================
 
-# If DATABASE_URL exists, Django uses PostgreSQL.
-# Otherwise, local development uses SQLite.
+# Local development:
+#     SQLite -> db.sqlite3
+#
+# Render:
+#     DATABASE_URL -> PostgreSQL
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
@@ -193,8 +229,12 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
-# WhiteNoise compressed static files
+# ============================================================
+# WHITE NOISE / STATIC STORAGE
+# ============================================================
+
 STORAGES = {
+
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
@@ -230,16 +270,22 @@ LOGOUT_REDIRECT_URL = 'login'
 
 if not DEBUG:
 
+    # Force HTTPS
     SECURE_SSL_REDIRECT = True
 
+    # HTTP Strict Transport Security
     SECURE_HSTS_SECONDS = 31536000
+
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+
     SECURE_HSTS_PRELOAD = True
 
+    # Secure cookies
     SESSION_COOKIE_SECURE = True
+
     CSRF_COOKIE_SECURE = True
 
-    SECURE_BROWSER_XSS_FILTER = True
+    # Additional security headers
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
     X_FRAME_OPTIONS = 'DENY'
