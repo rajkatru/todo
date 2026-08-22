@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}My Tasks · TaskFlow{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <div class="hero">
+        <div>
+            <h1 class="mb-1">My Tasks</h1>
+            <p>{% now "l, jS F Y" %} · Stay focused and get things done.</p>
+        </div>
+        <div class="badge rounded-pill text-bg-primary px-3 py-2">{{ tasks|length }} active</div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="panel p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="section-title mb-0"><i class="fa-solid fa-list-check me-2" style="color:var(--primary)"></i>To Do</h4>
+                </div>
+                {% for task in tasks %}
+                <div class="task-card">
+                    <span class="task-text">{{ task.task }}</span>
+                    <div class="task-actions">
+                        <a href="{% url 'mark_as_done' task.pk %}" class="btn btn-success icon-btn" title="Complete"><i class="fa-solid fa-check"></i></a>
+                        <a href="{% url 'edit_task' task.pk %}" class="btn btn-primary icon-btn" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                        <a href="{% url 'delete_task' task.pk %}" class="btn btn-outline-danger icon-btn" title="Delete"><i class="fa-solid fa-trash"></i></a>
+                    </div>
+                </div>
+                {% empty %}<div class="empty"><i class="fa-regular fa-face-smile fa-2x mb-3"></i><div>No active tasks. Add one below!</div></div>{% endfor %}
+            </div>
+            <div class="panel add-box mt-4">
+                <form action="{% url 'addTask' %}" method="POST" class="d-flex gap-2 add-form">
+                    {% csrf_token %}
+                    <input type="text" name="task" class="form-control" placeholder="What needs to be done?" required>
+                    <button type="submit" class="btn btn-primary px-4"><i class="fa-solid fa-plus me-1"></i>Add</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="panel p-3 p-md-4 h-100">
+                <h4 class="section-title mb-3"><i class="fa-solid fa-circle-check me-2 text-success"></i>Completed</h4>
+                {% for task in completed_tasks %}
+                <div class="task-card">
+                    <span class="task-text text-decoration-line-through muted">{{ task.task }}</span>
+                    <a href="{% url 'mark_as_undone' task.pk %}" class="btn btn-outline-secondary icon-btn" title="Restore"><i class="fa-solid fa-rotate-left"></i></a>
+                </div>
+                {% empty %}<div class="empty">Completed tasks will appear here.</div>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

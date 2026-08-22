@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Edit Task · TaskFlow{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="panel auth-card">
+        <div class="auth-logo"><i class="fa-solid fa-pen"></i></div>
+        <h2 class="fw-bold">Edit task</h2>
+        <p class="muted mb-4">Update your task and keep moving.</p>
+        <form action="{% url 'edit_task' get_task.pk %}" method="POST">
+            {% csrf_token %}
+            <label class="form-label fw-semibold">Task</label>
+            <input type="text" name="task" class="form-control mb-3" value="{{ get_task.task }}" required autofocus>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1"><i class="fa-solid fa-check me-1"></i>Update</button>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Login · TaskFlow{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="panel auth-card">
+        <div class="auth-logo"><i class="fa-solid fa-circle-check"></i></div>
+        <h2 class="fw-bold">Welcome back</h2>
+        <p class="muted mb-4">Sign in to manage your tasks.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <label class="form-label fw-semibold">Username</label>
+            <input type="text" name="username" class="form-control mb-3" placeholder="Enter username" required autofocus>
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control mb-4" placeholder="Enter password" required>
+            <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
+        </form>
+        <p class="text-center muted mt-4 mb-0">New here? <a href="{% url 'register' %}">Create an account</a></p>
+    </div>
+</div>
+{% endblock %}
